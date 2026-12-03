@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relance – ce que vous attendez des autres</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f4f7;--card:#fff;--ink:#14213d;--mute:#5d6b82;--line:#d9dee7;--late:#c8102e;--today:#b45f06;--ok:#1b7f4b;--accent:#14213d;--onaccent:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1320;--card:#161e30;--ink:#e8ecf4;--mute:#93a0b8;--line:#28344d;--late:#ff5c72;--today:#f0a14a;--ok:#4cc38a;--accent:#e8ecf4;--onaccent:#0d1320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1320;--card:#161e30;--ink:#e8ecf4;--mute:#93a0b8;--line:#28344d;--late:#ff5c72;--today:#f0a14a;--ok:#4cc38a;--accent:#e8ecf4;--onaccent:#0d1320;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:8px 0 2px}
+.sub{color:var(--mute);margin:0 0 20px}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;grid-template-columns:1fr 1fr}
+form .full{grid-column:1/-1}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button{font:inherit;font-weight:600;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 12px;cursor:pointer}
+button.p{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+h2{font-size:15px;font-weight:600;margin:26px 0 8px;color:var(--mute)}
+.it{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.it.late{border-left-color:var(--late)}.it.today{border-left-color:var(--today)}
+.n{grid-row:span 2;text-align:center;min-width:54px}
+.n b{display:block;font-size:34px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.n span{font-size:12px;color:var(--mute)}
+.late .n b{color:var(--late)}.today .n b{color:var(--today)}
+.t{font-weight:600}.m{color:var(--mute);font-size:14px}
+.st{font-size:13px;font-weight:600}.late .st{color:var(--late)}.today .st{color:var(--today)}
+.ac{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.empty{color:var(--mute);padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:560px;width:calc(100% - 24px);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#msg{min-height:190px;resize:vertical}#extrait{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin:0 0 14px}.tabs button{flex:1}.tabs button.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+.warn{font-size:13px;color:var(--mute);margin:0 0 14px}
+.al{background:var(--ink);color:var(--bg);border-left:6px solid var(--late);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pk .n{min-width:96px}
+@media (max-width:480px){form{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Relance</h1>
+<p class="sub">Notez ce que vous attendez de quelqu’un. Relance vous dit quand relancer et rédige le message.</p>
+
+<div id="alerts"></div>
+<nav class="tabs" id="tabs"><button data-t="rel" class="on">Relances</button><button data-t="rdv">Rendez-vous</button><button data-t="park">Parking</button></nav>
+<p class="warn">Les alertes (rendez-vous, parking) sonnent tant que cette page reste ouverte, onglet ou appli active. Page fermée, aucune alerte ne part. <button id="nb" type="button">Activer les notifications</button></p>
+<section id="p-rel">
+<form id="f">
+<label>Point de départ<select id="canal"><option value="">Aucun</option><option value="mail">E-mail</option><option value="sms">SMS</option><option value="appel">Appel téléphonique</option></select></label>
+<label>Sens<select id="sens"></select></label>
+<label class="full">Coller le mail ou le SMS, ou noter l’appel (facultatif)<textarea id="extrait" placeholder="Collez le texte (avec Objet / De / Date si vous les avez) ou résumez l’appel"></textarea></label>
+<button type="button" id="fill" class="full">Pré-remplir les champs depuis ce texte</button>
+<label class="full">J’attends…<input id="what" required placeholder="Le devis de la toiture, un remboursement, une réponse"></label>
+<label>De la part de<input id="who" required placeholder="M. Dupont, Mutuelle…"></label>
+<label>Contact (facultatif)<input id="contact" placeholder="Prénom pour le message"></label>
+<label>Demandé le<input id="since" type="date" required></label>
+<label>Me rappeler après<select id="delay"><option value="2">2 jours</option><option value="3">3 jours</option><option value="7" selected>1 semaine</option><option value="14">2 semaines</option><option value="30">1 mois</option></select></label>
+<button class="p full" type="submit">Ajouter à ma liste d’attente</button>
+</form>
+
+<div id="list"></div>
+</section>
+
+<section id="p-rdv" hidden>
+<form id="rf">
+<label class="full">Rendez-vous<input id="rtitle" required placeholder="Dentiste, contrôle technique, entretien…"></label>
+<label>Date<input id="rdate" type="date" required></label>
+<label>Heure<input id="rtime" type="time" required></label>
+<label>Lieu (facultatif)<input id="rplace" placeholder="Adresse ou nom du lieu"></label>
+<label>Alerte<select id="ralert"><option value="d1">J-1 (la veille, même heure)</option><option value="h8">H-8 (8 heures avant)</option><option value="both">J-1 et H-8</option><option value="none">Aucune</option></select></label>
+<button class="p full" type="submit">Ajouter le rendez-vous</button>
+</form>
+<h2>Rendez-vous à venir</h2>
+<div id="rlist"></div>
+</section>
+
+<section id="p-park" hidden>
+<form id="pf">
+<label class="full">Place ou lieu (facultatif)<input id="pplace" placeholder="Parking Gare, niveau 2, place 45…"></label>
+<label>Durée souhaitée<select id="pdur"><option value="30">30 min</option><option value="60" selected>1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
+<label>Alerte (trajet retour jusqu’à la voiture)<select id="palert"></select></label>
+<button class="p full" type="submit">Démarrer le ticket</button>
+</form>
+<h2>Tickets en cours</h2>
+<div id="plist"></div>
+</section>
+
+<dialog id="dlg">
+<strong id="dt">Message de relance</strong>
+<p class="m" id="dn" style="margin:4px 0 8px"></p>
+<label style="margin-bottom:8px">Relancer par<select id="ch"><option value="mail">E-mail</option><option value="sms">SMS</option><option value="appel">Appel (trame à suivre)</option></select></label>
+<textarea id="msg"></textarea>
+<div class="row"><button id="cl" type="button">Fermer</button><button id="cp" class="p" type="button">Copier et marquer relancé</button></div>
+</dialog>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+var KEY="relance:v1",items=[],cur=null;
+function load(){try{var r=localStorage.getItem(KEY);items=r?JSON.parse(r):[]}catch(e){items=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function day(s){var p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5}
+function today(){var d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5}
+function iso(n){return new Date(n*864e5).toISOString().slice(0,10)}
+function fr(s){var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var e=$("toast");e.textContent=t;e.className="toast on";setTimeout(function(){e.className="toast"},1800)}
+$("since").value=iso(today());
+
+function status(it){var d=day(it.next)-today();
+ if(d<0)return{c:"late",t:"En retard de "+(-d)+" j – relancez"};
+ if(d===0)return{c:"today",t:"À relancer aujourd’hui"};
+ return{c:"",t:"Relance dans "+d+" j ("+fr(it.next)+")"}}
+
+function render(){
+ var open=items.filter(function(i){return !i.done}).sort(function(a,b){return day(a.next)-day(b.next)});
+ var done=items.filter(function(i){return i.done});
+ var h="";
+ if(!open.length)h+='<h2>En attente</h2><div class="empty">Rien en attente. Ajoutez ce que vous attendez ci-dessus.</div>';
+ else{
+  var late=open.filter(function(i){return day(i.next)<=today()}).length;
+  h+='<h2>En attente ('+open.length+')'+(late?' – '+late+' à relancer maintenant':'')+'</h2>';
+  open.forEach(function(it){var s=status(it),w=today()-day(it.since);
+   h+='<div class="it '+s.c+'"><div class="n"><b>'+w+'</b><span>jour'+(w>1?'s':'')+'</span></div>'+
+   '<div><div class="t">'+esc(it.what)+'</div><div class="m">'+esc(it.who)+' · '+lab(it)+' le '+fr(it.since)+(it.nudges?' · relancé '+it.nudges+' fois':'')+'</div><div class="st">'+s.t+'</div></div>'+
+   '<div class="ac"><button class="p" data-a="msg" data-id="'+it.id+'">Écrire la relance</button><button data-a="rcv" data-id="'+it.id+'">Reçu</button><button data-a="snz" data-id="'+it.id+'">+3 jours</button><button data-a="del" data-id="'+it.id+'" aria-label="Supprimer">Supprimer</button></div></div>'});
+ }
+ if(done.length){h+='<h2>Reçu ('+done.length+')</h2>';
+  done.slice(-5).reverse().forEach(function(it){h+='<div class="it"><div class="n"><b style="color:var(--ok)">✓</b></div><div><div class="t">'+esc(it.what)+'</div><div class="m">'+esc(it.who)+' · reçu après '+(day(it.doneOn)-day(it.since))+' j</div></div></div>'});
+  h+='<div class="ac"><button data-a="clr">Vider les éléments reçus</button></div>'}
+ $("list").innerHTML=h}
+
+function draft(it){
+ var hi=it.contact?("Bonjour "+it.contact+","):"Bonjour,",d=fr(it.since),n=it.nudges,w=today()-day(it.since),b;
+ if(n===0)b=hi+"\n\nJe me permets de revenir vers vous au sujet de : "+it.what+" (demandé le "+d+").\nAvez-vous pu avancer sur ce point ? Je reste disponible si vous avez besoin d’un élément de ma part.\n\nMerci d’avance et bonne journée.";
+ else if(n===1)b=hi+"\n\nJe reviens vers vous concernant "+it.what+", que je vous avais demandé le "+d+". Sans nouvelle à ce jour, je me permets de vous relancer.\nPourriez-vous me donner une réponse ou une date prévisionnelle d’ici quelques jours ?\n\nMerci par avance.";
+ else b=hi+"\n\nMalgré mes précédents messages, je n’ai toujours pas reçu : "+it.what+" (demande du "+d+", soit "+w+" jours).\nCe point devient bloquant pour moi. Pourriez-vous me répondre sous 48 h ? À défaut, je serai amené à chercher une autre solution ou à contacter votre responsable.\n\nMerci de votre retour rapide.";
+ return b}
+
+var SENS={"":[["","—"]],mail:[["sent","J’ai envoyé"],["recv","J’ai reçu"]],sms:[["sent","J’ai envoyé"],["recv","J’ai reçu"]],appel:[["sent","J’ai appelé"],["recv","On m’a appelé"]]},NOM={mail:"e-mail",sms:"SMS",appel:"appel"};
+function setSens(){var c=$("canal").value;$("sens").innerHTML=SENS[c].map(function(o){return'<option value="'+o[0]+'">'+o[1]+'</option>'}).join("");$("sens").disabled=!c}
+function lab(it){if(!it.canal)return"demandé";var r=it.sens==="recv";return it.canal==="appel"?(r?"appel reçu":"appel passé"):NOM[it.canal]+(r?" reçu":" envoyé")}
+function ref(it){if(!it.canal)return"";return(it.sens==="recv"?"votre ":"mon ")+NOM[it.canal]+" du "+fr(it.since)}
+function compose(it,ch){var r=ref(it),n=it.nudges,hi=it.contact?"Bonjour "+it.contact+",":"Bonjour,";
+ if(ch==="sms")return hi+" je reviens vers vous au sujet de : "+it.what+(r?" (suite à "+r+")":"")+". "+(n?"Toujours sans nouvelle de mon côté, pouvez-vous me répondre rapidement ?":"Avez-vous pu avancer ? Merci !");
+ if(ch==="appel")return"Trame d’appel – "+it.who+"\n\n1. Se présenter et rappeler le contexte : "+it.what+(r?" (suite à "+r+")":"")+".\n2. Demander où en est le dossier et qui s’en occupe.\n3. Obtenir une date précise de retour.\n4. Résumer en fin d’appel et noter le nom de l’interlocuteur.\n"+(n>1?"5. Sans réponse claire : demander à parler à un responsable.\n":"")+(it.extrait?"\nRappel de l’échange précédent :\n"+it.extrait.slice(0,400):"");
+ var b=draft(it);if(r)b=b.replace("\n\n","\n\nCela fait suite à "+r+".\n",1);
+ return"Objet : Relance – "+it.what+"\n\n"+b}
+$("canal").onchange=setSens;
+$("ch").onchange=function(){if(cur)$("msg").value=compose(cur,$("ch").value)};
+$("fill").onclick=function(){var t=$("extrait").value.trim();if(!t){toast("Collez d’abord un texte");return}
+ function g(re){var m=t.match(re);return m?m[1].trim():""}
+ var subj=g(/^(?:objet|subject|sujet)\s*:\s*(.+)$/im),from=g(/^(?:de|from|expéditeur)\s*:\s*(.+)$/im),to=g(/^(?:à|to|destinataire)\s*:\s*(.+)$/im),ds=g(/^(?:date|envoyé le|sent)\s*:\s*(.+)$/im);
+ if(subj&&!$("canal").value){$("canal").value="mail";setSens()}
+ var who=($("sens").value==="recv"?(from||to):(to||from)).replace(/<[^>]*>/g,"").replace(/"/g,"").trim();
+ $("what").value=subj||t.split("\n")[0].slice(0,70);if(who)$("who").value=who;
+ var m=(ds||t).match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/),m2=(ds||t).match(/(\d{4})-(\d{2})-(\d{2})/),dt=m?m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2):m2?m2[0]:"";
+ if(dt&&day(dt)<=today())$("since").value=dt;
+ toast("Champs pré-remplis, vérifiez-les")};
+$("f").addEventListener("submit",function(e){e.preventDefault();
+ var s=$("since").value;
+ items.push({id:Date.now().toString(36),what:$("what").value.trim(),who:$("who").value.trim(),contact:$("contact").value.trim(),since:s,next:iso(day(s)+(+$("delay").value)),delay:+$("delay").value,canal:$("canal").value,sens:$("sens").value,extrait:$("extrait").value.trim(),nudges:0,done:false});
+ save();e.target.reset();$("since").value=iso(today());setSens();render();toast("Ajouté à la liste")});
+
+$("list").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ var a=b.dataset.a,id=b.dataset.id,it=items.filter(function(i){return i.id===id})[0];
+ if(a==="clr"){items=items.filter(function(i){return !i.done});save();render();return}
+ if(!it)return;
+ if(a==="msg"){cur=it;$("dn").textContent="Relance n°"+(it.nudges+1)+" – le ton "+(it.nudges===0?"est cordial":it.nudges===1?"est plus direct":"est ferme")+".";$("ch").value=it.canal==="sms"?"sms":"mail";$("msg").value=compose(it,$("ch").value);$("dlg").showModal()}
+ if(a==="rcv"){it.done=true;it.doneOn=iso(today());toast("Marqué comme reçu")}
+ if(a==="snz"){it.next=iso(Math.max(day(it.next),today())+3)}
+ if(a==="del"){items=items.filter(function(i){return i.id!==id})}
+ save();render()});
+
+$("cl").onclick=function(){$("dlg").close()};
+$("cp").onclick=function(){
+ var t=$("msg").value;
+ function fin(){cur.nudges++;cur.next=iso(today()+Math.max(2,Math.round(cur.delay/2)));save();$("dlg").close();render();toast("Copié. Prochaine relance planifiée")}
+ try{navigator.clipboard.writeText(t).then(fin,function(){$("msg").select();fin()})}catch(e){$("msg").select();fin()}};
+
+var RK='relance:rdv',PK='relance:park',rdvs=[],parks=[],tab='rel',AC=null;
+function ld(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):[]}catch(e){return[]}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function ft(t){return new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function ht(t){return new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function p2(n){return('0'+n).slice(-2)}
+function rdef(){$('rdate').value=iso(today());$('rtime').value='09:00'}
+document.addEventListener('click',function(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}});
+function beep(){if(!AC)return;try{[0,.35].forEach(function(d){var o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);o.frequency.value=880;g.gain.value=.2;o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.25)})}catch(e){}}
+function fire(t,b){var d=document.createElement('div');d.className='al';d.setAttribute('role','alert');d.innerHTML='<div><strong>'+esc(t)+'</strong><br>'+esc(b)+'</div>';var x=document.createElement('button');x.textContent='OK';x.onclick=function(){d.remove()};d.appendChild(x);$('alerts').appendChild(d);beep();try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}try{if(window.Notification&&Notification.permission==='granted')new Notification(t,{body:b})}catch(e){}}
+function check(){var n=Date.now(),ch=false;
+ rdvs.forEach(function(r){[['d1',864e5,'Demain'],['h8',288e5,'Dans 8 h']].forEach(function(a){if(r.al.indexOf(a[0])<0||r.fired[a[0]])return;if(n>=r.ts-a[1]){r.fired[a[0]]=1;ch=true;if(n<r.ts)fire('Rendez-vous : '+r.title,a[2]+' – '+ft(r.ts)+(r.place?' – '+r.place:''))}})});
+ parks.forEach(function(p){if(!p.f1&&n>=p.end-p.al*6e4){p.f1=1;ch=true;if(n<p.end)fire('Ticket de parking','Il reste '+p.al+' min : partez retrouver votre voiture'+(p.place?' ('+p.place+')':''))}
+  if(!p.f2&&n>=p.end){p.f2=1;ch=true;fire('Ticket expiré','Le ticket'+(p.place?' '+p.place:'')+' est arrivé à échéance')}});
+ if(ch){sv(RK,rdvs);sv(PK,parks);rdvRender();parkRender()}}
+function rdvRender(){var n=Date.now(),h='',l=rdvs.filter(function(r){return r.ts>n-36e5}).sort(function(a,b){return a.ts-b.ts});
+ if(!l.length)h='<div class="empty">Aucun rendez-vous à venir.</div>';
+ l.forEach(function(r){var d=r.ts-n,big=d>=864e5?Math.floor(d/864e5):Math.max(0,Math.round(d/36e5)),u=d>=864e5?(big>1?'jours':'jour'):'h',a=r.al.map(function(x){return x==='d1'?'J-1':'H-8'}).join(' + ')||'sans alerte';
+  h+='<div class="it '+(d<864e5?'today':'')+'"><div class="n"><b>'+big+'</b><span>'+u+'</span></div><div><div class="t">'+esc(r.title)+'</div><div class="m">'+ft(r.ts)+(r.place?' · '+esc(r.place):'')+' · alerte : '+a+'</div></div><div class="ac"><button data-id="'+r.id+'">Supprimer</button></div></div>'});
+ $('rlist').innerHTML=h}
+function parkRender(){var n=Date.now(),h='',l=parks.slice().sort(function(a,b){return a.end-b.end});
+ if(!l.length)h='<div class="empty">Aucun ticket en cours. Démarrez-en un ci-dessus.</div>';
+ l.forEach(function(p){var rem=p.end-n,s=Math.floor(Math.abs(rem)/1000),urgent=rem<0||(!p.noal&&n>=p.end-p.al*6e4);
+  h+='<div class="it pk '+(urgent?'late':'')+'"><div class="n"><b>'+(rem<0?'+':'')+Math.floor(s/60)+':'+p2(s%60)+'</b><span>'+(rem<0?'dépassé':'restant')+'</span></div><div><div class="t">'+esc(p.place||'Ticket de parking')+'</div><div class="m">Fin à '+ht(p.end)+' · '+(p.noal?'sans alerte':'alerte à '+ht(p.end-p.al*6e4)+' ('+p.al+' min avant)')+'</div></div><div class="ac"><button data-a="ext" data-id="'+p.id+'">+30 min</button><button class="p" data-a="done" data-id="'+p.id+'">Voiture récupérée</button></div></div>'});
+ $('plist').innerHTML=h}
+$('tabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;tab=b.dataset.t;['rel','rdv','park'].forEach(function(t){$('p-'+t).hidden=t!==tab});Array.prototype.forEach.call($('tabs').children,function(x){x.className=x.dataset.t===tab?'on':''});rdvRender();parkRender()});
+$('rf').addEventListener('submit',function(e){e.preventDefault();var ts=new Date($('rdate').value+'T'+$('rtime').value).getTime();if(isNaN(ts)){toast('Date ou heure invalide');return}
+ var v=$('ralert').value,al=v==='both'?['d1','h8']:v==='none'?[]:[v],f={},n=Date.now(),sk=false;
+ if(ts-864e5<=n){f.d1=1;if(al.indexOf('d1')>=0)sk=true}if(ts-288e5<=n){f.h8=1;if(al.indexOf('h8')>=0)sk=true}
+ rdvs.push({id:Date.now().toString(36),title:$('rtitle').value.trim(),place:$('rplace').value.trim(),ts:ts,al:al,fired:f});
+ sv(RK,rdvs);e.target.reset();rdef();rdvRender();toast(sk?'Ajouté. Une alerte déjà passée est ignorée':'Rendez-vous ajouté')});
+$('pf').addEventListener('submit',function(e){e.preventDefault();var d=+$('pdur').value,a=+$('palert').value,n=Date.now();
+ parks.push({id:n.toString(36),place:$('pplace').value.trim(),start:n,end:n+d*6e4,al:a,noal:a>=d,f1:a>=d?1:0,f2:0});
+ sv(PK,parks);e.target.reset();parkRender();toast(a>=d?'Ticket démarré. Alerte ignorée : plus longue que la durée':'Ticket démarré')});
+$('rlist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;rdvs=rdvs.filter(function(r){return r.id!==b.dataset.id});sv(RK,rdvs);rdvRender()});
+$('plist').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=parks.filter(function(x){return x.id===b.dataset.id})[0];if(!p)return;
+ if(b.dataset.a==='ext'){p.end+=18e5;p.f2=0;p.f1=(p.noal||Date.now()>=p.end-p.al*6e4)?1:0}else{parks=parks.filter(function(x){return x.id!==p.id})}
+ sv(PK,parks);parkRender()});
+$('nb').onclick=function(){try{Notification.requestPermission().then(function(r){toast(r==='granted'?'Notifications activées':'Notifications refusées');if(r==='granted')$('nb').hidden=true})}catch(e){toast('Non disponible ici : l’alerte s’affichera dans la page')}};
+try{if(!window.Notification||Notification.permission==='granted')$('nb').hidden=true}catch(e){$('nb').hidden=true}
+var om='';for(var mm=10;mm<=45;mm+=5)om+='<option value="'+mm+'"'+(mm===20?' selected':'')+'>'+mm+' min avant la fin</option>';$('palert').innerHTML=om;
+rdvs=ld(RK);parks=ld(PK);rdef();
+document.addEventListener('visibilitychange',check);
+var tk=0;setInterval(function(){check();if(tab==='park')parkRender();if(tab==='rdv'&&++tk%30===0)rdvRender()},1000);
+load();setSens();render();rdvRender();parkRender();
+})();
+</script>
+</body>
+</html>
